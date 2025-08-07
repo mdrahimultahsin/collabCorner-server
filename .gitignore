@@ -1,0 +1,4 @@
+node_modules
+.env
+collabcorner-forum-firebase-adminsdk.json
+.vercel
