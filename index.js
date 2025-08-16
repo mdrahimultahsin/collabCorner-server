@@ -43,7 +43,7 @@ async function run() {
     const announcementsCollection = db.collection("announcements");
     const reportsCollection = db.collection("reports");
 
-    //custom middleware
+    //custom middlewares
     const verifyFBToken = async (req, res, next) => {
       const authHeader = req.headers.authorization;
 
