@@ -42,6 +42,8 @@ async function run() {
     const commentsCollection = db.collection("comments");
     const announcementsCollection = db.collection("announcements");
     const reportsCollection = db.collection("reports");
+    const projectsCollection = db.collection("projects");
+    const newsletterCollection = db.collection("newsletters");
 
     //custom middlewares
     const verifyFBToken = async (req, res, next) => {
@@ -733,6 +735,40 @@ async function run() {
     app.get("/announcements/count", async (req, res) => {
       const result = await announcementsCollection.estimatedDocumentCount();
       res.send({count: result});
+    });
+
+    app.post("/projects", async (req, res) => {
+      const data = req.body;
+      const result = await projectsCollection.insertOne(data);
+      res.send(result);
+    });
+
+    // POST /newsletter
+    app.post("/newsletter", async (req, res) => {
+      try {
+        const {email} = req.body;
+
+        if (!email) {
+          return res.status(400).send({message: "Email is required"});
+        }
+
+        const result = await newsletterCollection.insertOne({
+          email,
+          subscribedAt: new Date(),
+        });
+
+        if (result.insertedId) {
+          res.send({
+            insertedId: result.insertedId,
+            message: "Subscribed successfully",
+          });
+        } else {
+          res.status(500).send({message: "Failed to subscribe"});
+        }
+      } catch (error) {
+        console.error(error);
+        res.status(500).send({message: "Server error", error});
+      }
     });
 
     // Connect the client to the server	(optional starting in v4.7)
